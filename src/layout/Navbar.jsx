@@ -267,7 +267,7 @@ function Navbar({ sidebarOpen, setSidebarOpen, onSearch }) {
             <div className="py-2">
 
               <Link
-                to="/channel"
+                to=""
                 onClick={() => setShowProfilePopup(false)}
                 className="flex items-center gap-4 px-4 py-3 hover:bg-gray-100"
               >
@@ -276,7 +276,7 @@ function Navbar({ sidebarOpen, setSidebarOpen, onSearch }) {
               </Link>
 
               <Link
-                to="/your-videos"
+               to={"/your-videos"}
                 onClick={() => setShowProfilePopup(false)}
                 className="flex items-center gap-4 px-4 py-3 hover:bg-gray-100"
               >
