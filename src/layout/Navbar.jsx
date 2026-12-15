@@ -7,7 +7,14 @@ import {
   Search,
   X,
   Video,
-  Radio
+  Radio,
+  User,
+  CircleUserRound,
+  Settings,
+  HelpCircle,
+  LogOut,
+  ChevronRight,
+  PlaySquare
 } from "lucide-react";
 
 import { useState } from "react";
@@ -19,8 +26,9 @@ function Navbar({ sidebarOpen, setSidebarOpen, onSearch }) {
   const [searchInput, setSearchInput] = useState("");
   const [listening, setListening] = useState(false);
   const [showCreatePopup, setShowCreatePopup] = useState(false);
+  const [showProfilePopup, setShowProfilePopup] = useState(false);
 
-  // SEARCH FUNCTION
+  // SEARCH
   const handleSearch = (e) => {
     e.preventDefault();
 
@@ -32,7 +40,7 @@ function Navbar({ sidebarOpen, setSidebarOpen, onSearch }) {
     setSearchOpen(false);
   };
 
-  // VOICE SEARCH FUNCTION
+  // VOICE SEARCH
   const handleVoiceSearch = () => {
 
     const SpeechRecognition =
@@ -50,19 +58,14 @@ function Navbar({ sidebarOpen, setSidebarOpen, onSearch }) {
     recognition.continuous = false;
     recognition.interimResults = false;
 
-    recognition.onstart = () => {
-      setListening(true);
-    };
+    recognition.onstart = () => setListening(true);
 
     recognition.onresult = (event) => {
 
-      const transcript =
-        event.results[0][0].transcript;
+      const transcript = event.results[0][0].transcript;
 
       setSearchInput(transcript);
-
       onSearch(transcript);
-
       setSearchOpen(false);
     };
 
@@ -70,14 +73,13 @@ function Navbar({ sidebarOpen, setSidebarOpen, onSearch }) {
       console.log("Voice Search Error:", event.error);
     };
 
-    recognition.onend = () => {
-      setListening(false);
-    };
+    recognition.onend = () => setListening(false);
 
     recognition.start();
   };
 
   return (
+
     <header className="fixed top-0 z-[60] w-full h-16 px-2 sm:px-4 lg:px-7 bg-gray-50 border-b border-gray-200 shadow-sm flex items-center gap-2 sm:gap-3">
 
       {/* MENU */}
@@ -130,7 +132,6 @@ function Navbar({ sidebarOpen, setSidebarOpen, onSearch }) {
           </button>
 
         </div>
-
       </form>
 
       {/* MOBILE SEARCH ICON */}
@@ -186,16 +187,13 @@ function Navbar({ sidebarOpen, setSidebarOpen, onSearch }) {
             type="button"
             onClick={handleVoiceSearch}
             className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
-              listening
-                ? "bg-red-100 text-red-600"
-                : "bg-gray-100"
+              listening ? "bg-red-100 text-red-600" : "bg-gray-100"
             }`}
           >
             <Mic size={22} />
           </button>
 
         </div>
-
       )}
 
       {/* DESKTOP MIC */}
@@ -203,11 +201,8 @@ function Navbar({ sidebarOpen, setSidebarOpen, onSearch }) {
         type="button"
         onClick={handleVoiceSearch}
         className={`hidden sm:flex shrink-0 w-10 h-10 rounded-full items-center justify-center ${
-          listening
-            ? "bg-red-100 text-red-600"
-            : "bg-white hover:bg-gray-200"
+          listening ? "bg-red-100 text-red-600" : "bg-white hover:bg-gray-200"
         }`}
-        title="Voice Search"
       >
         <Mic size={23} />
       </button>
@@ -227,10 +222,131 @@ function Navbar({ sidebarOpen, setSidebarOpen, onSearch }) {
         <Bell size={22} />
       </button>
 
-      {/* PROFILE */}
-      <button className="shrink-0 bg-blue-700 rounded-full h-9 w-9 flex items-center justify-center text-white">
-        S
-      </button>
+      {/* PROFILE BUTTON */}
+      <div className="relative shrink-0">
+
+        <button
+          type="button"
+          onClick={() => setShowProfilePopup(!showProfilePopup)}
+          className="bg-blue-700 rounded-full h-9 w-9 flex items-center justify-center text-white font-semibold hover:ring-4 hover:ring-blue-100"
+        >
+          S
+        </button>
+
+        {/* PROFILE DROPDOWN */}
+        {showProfilePopup && (
+
+          <div className="absolute right-0 top-12 w-72 max-w-[90vw] bg-white rounded-xl shadow-xl border border-gray-200 overflow-hidden z-[110]">
+
+            {/* PROFILE INFO */}
+            <div className="flex items-center gap-3 p-4">
+
+              <div className="w-12 h-12 rounded-full bg-blue-700 text-white flex items-center justify-center text-xl font-bold">
+                S
+              </div>
+
+              <div className="min-w-0">
+                <h3 className="font-semibold text-gray-900">
+                  Sagar
+                </h3>
+
+                <p className="text-sm text-gray-500">
+                  YouTube Clone User
+                </p>
+
+                <button className="text-sm text-blue-600 mt-1">
+                  Manage your account
+                </button>
+              </div>
+
+            </div>
+
+            <div className="border-t border-gray-200" />
+
+            {/* MENU ITEMS */}
+            <div className="py-2">
+
+              <Link
+                to="/channel"
+                onClick={() => setShowProfilePopup(false)}
+                className="flex items-center gap-4 px-4 py-3 hover:bg-gray-100"
+              >
+                <CircleUserRound size={21} />
+                <span className="text-sm">Your Channel</span>
+              </Link>
+
+              <Link
+                to="/your-videos"
+                onClick={() => setShowProfilePopup(false)}
+                className="flex items-center gap-4 px-4 py-3 hover:bg-gray-100"
+              >
+                <PlaySquare size={21} />
+                <span className="text-sm">Your Videos</span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowProfilePopup(false);
+                  setShowCreatePopup(true);
+                }}
+                className="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100 text-left"
+              >
+                <Video size={21} />
+                <span className="text-sm">Create Content</span>
+              </button>
+
+            </div>
+
+            <div className="border-t border-gray-200" />
+
+            {/* SETTINGS */}
+            <div className="py-2">
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowProfilePopup(false);
+                  setShowCreatePopup(true);
+                }}
+                className="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100"
+              >
+                <Settings size={21} />
+                <span className="text-sm">Settings</span>
+                <ChevronRight size={17} className="ml-auto text-gray-400" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowProfilePopup(false);
+                  setShowCreatePopup(true);
+                }}
+                className="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100"
+              >
+                <HelpCircle size={21} />
+                <span className="text-sm">Help</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowProfilePopup(false)}
+                className="w-full flex items-center gap-4 px-4 py-3 hover:bg-gray-100"
+              >
+                <LogOut size={21} />
+                <span className="text-sm">Sign Out</span>
+                <span className="ml-auto text-xs text-gray-400">
+                  Soon
+                </span>
+              </button>
+
+            </div>
+
+          </div>
+
+        )}
+
+      </div>
 
       {/* CREATE POPUP */}
       {showCreatePopup && (
@@ -245,7 +361,6 @@ function Navbar({ sidebarOpen, setSidebarOpen, onSearch }) {
             onClick={(e) => e.stopPropagation()}
           >
 
-            {/* CLOSE */}
             <button
               type="button"
               onClick={() => setShowCreatePopup(false)}
@@ -254,30 +369,25 @@ function Navbar({ sidebarOpen, setSidebarOpen, onSearch }) {
               <X size={21} />
             </button>
 
-            {/* ICON */}
             <div className="w-16 h-16 mx-auto rounded-full bg-red-100 flex items-center justify-center text-red-600">
               <Plus size={32} />
             </div>
 
-            {/* TITLE */}
             <h2 className="text-xl font-bold text-center mt-4">
-              Create Content
+              Upcoming Feature
             </h2>
 
             <p className="text-gray-500 text-sm text-center mt-2">
-              New creator features are coming soon!
+              New features are coming soon!
             </p>
 
-            {/* OPTIONS */}
             <div className="mt-6 space-y-3">
 
               <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-100">
                 <Video size={23} />
                 <div>
                   <h3 className="font-medium">Upload Video</h3>
-                  <p className="text-xs text-gray-500">
-                    Coming Soon
-                  </p>
+                  <p className="text-xs text-gray-500">Coming Soon</p>
                 </div>
               </div>
 
@@ -285,15 +395,12 @@ function Navbar({ sidebarOpen, setSidebarOpen, onSearch }) {
                 <Radio size={23} />
                 <div>
                   <h3 className="font-medium">Go Live</h3>
-                  <p className="text-xs text-gray-500">
-                    Coming Soon
-                  </p>
+                  <p className="text-xs text-gray-500">Coming Soon</p>
                 </div>
               </div>
 
             </div>
 
-            {/* BUTTON */}
             <button
               type="button"
               onClick={() => setShowCreatePopup(false)}
